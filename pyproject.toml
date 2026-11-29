@@ -4,7 +4,7 @@ version = "0.2.0"
 description = "Saleslumen billing support voice agent on saleslumen[cx]."
 requires-python = ">=3.11"
 dependencies = [
-  "saleslumen[cx]>=0.1.0,<1",
+  "saleslumen[cx]>=0.1.1,<1",
   "pipecat-ai[deepgram,openrouter]==1.17.0",
   "python-dotenv>=1.1,<2",
 ]

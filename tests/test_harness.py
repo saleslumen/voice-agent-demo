@@ -2,7 +2,6 @@ import unittest
 from unittest.mock import AsyncMock, MagicMock
 
 from flow import flow as billing_flow
-from pipecat.flows.types import NO_RESPONSE
 from saleslumen.cx.ports.workflow import AnswerAccepted, WorkflowAsk, WorkflowArgument, WorkflowDone
 from saleslumen.cx.testing.harness import TestHarness
 from tools import BillingState
@@ -56,9 +55,7 @@ class BillingHarnessTest(unittest.IsolatedAsyncioTestCase):
         await harness.invoke_tool("find_account", utterance=PHONE_UTTERANCE, number=PHONE)
         await harness.invoke_tool("check_passcode", utterance=CODE, code=CODE)
         await harness.invoke_handoff("start_refund", request="I was charged twice")
-        node = harness.manager.nodes[-1]
-        schema = next(item for item in node["functions"] if item.name == "answer_step")
-        await schema.handler({"accepted": True}, harness.manager)
+        await harness.answer_step(accepted=True)
         self.assertEqual(harness.last_node_name(), "help")
         self.assertIn("Your refund ships soon.", harness.all_spoken())
 
@@ -79,7 +76,8 @@ class BillingHarnessTest(unittest.IsolatedAsyncioTestCase):
         model = billing_flow.state_type.model_validate(harness.manager.state)
         self.assertEqual(model.account_name, "Jordan")
         _, nxt = await harness.invoke_tool("check_passcode", utterance=CODE, code=CODE)
-        self.assertIs(nxt, NO_RESPONSE)
+        self.assertIsInstance(nxt, dict)
+        self.assertEqual(nxt["name"], "help")
         self.assertEqual(harness.last_node_name(), "help")
 
 

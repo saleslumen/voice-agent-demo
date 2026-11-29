@@ -360,7 +360,7 @@ dev = [
 requires-dist = [
     { name = "pipecat-ai", extras = ["deepgram", "openrouter"], specifier = "==1.17.0" },
     { name = "python-dotenv", specifier = ">=1.1,<2" },
-    { name = "saleslumen", extras = ["cx"], specifier = ">=0.1.0,<1" },
+    { name = "saleslumen", extras = ["cx"], specifier = ">=0.1.1,<1" },
 ]
 
 [package.metadata.requires-dev]
@@ -3298,7 +3298,7 @@ wheels = [
 
 [[package]]
 name = "saleslumen"
-version = "0.1.0"
+version = "0.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "httpx" },
@@ -3306,9 +3306,9 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "python-dotenv" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b6/c6/7b0a5f67a0f7e5c050a1913f6d6ca1a6346ccc35f754b22b9ba54070edb1/saleslumen-0.1.0.tar.gz", hash = "sha256:521931187e56985c087985c4f690d3bbb26d215cd21e21b30089212337f35e16", size = 404101, upload-time = "2026-11-29T06:34:30.11Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d7/29/ac89a9a262580dda8f4e9372c95ae8319f4c9e6f9ada9417ad9608ec876c/saleslumen-0.1.1.tar.gz", hash = "sha256:bf4eb715e158e7762c1acf09fde988fea7b885228cd14a0e01f4356f9910da53", size = 411697, upload-time = "2026-11-29T06:56:17.016Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b1/e7/53ce539248070dcebbc6de5f925b63d4dfa5df6928502f027fbb1aa5b0b2/saleslumen-0.1.0-py3-none-any.whl", hash = "sha256:7a5c198fde79ff1372ebd54757b931af730d2defc3297a907ea50ebad084d73a", size = 59818, upload-time = "2026-11-29T06:34:28.547Z" },
+    { url = "https://files.pythonhosted.org/packages/c0/fa/94758ad052d8628cbe56ce313c3144307bb60d1186f84ef05c61f51cadf8/saleslumen-0.1.1-py3-none-any.whl", hash = "sha256:49020d299d91d5b3cab8e6f3d5792e1b28e3d91f020b54ef01f6060452dabcaf", size = 63496, upload-time = "2026-11-29T06:56:15.659Z" },
 ]
 
 [package.optional-dependencies]
