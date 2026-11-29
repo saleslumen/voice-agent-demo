@@ -1,24 +1,18 @@
-"""Typed process configuration."""
+"""Typed process configuration for Deepgram, OpenRouter, and Saleslumen."""
 
-from typing import Annotated, Literal, Self
+from typing import Literal, Self
 
-from pydantic import Field, ValidationError, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import ValidationError, field_validator, model_validator
+from saleslumen.cx.voice.config import Config as CxConfig
+from saleslumen.cx.voice.config import ConfigError, Required
 
 SttProvider = Literal["deepgram-flux"]
 TtsProvider = Literal["deepgram-flux"]
 LlmProvider = Literal["deepgram", "openrouter"]
-Required = Annotated[str, Field(min_length=1)]
 
 
-class ConfigError(Exception):
-    """The process environment does not match the demo configuration."""
-
-
-class Config(BaseSettings):
-    """Closed settings for one voice process."""
-
-    model_config = SettingsConfigDict(env_ignore_empty=True, str_strip_whitespace=True, env_file=None)
+class Config(CxConfig):
+    """Closed settings for one billing voice process."""
 
     stt_provider: SttProvider = "deepgram-flux"
     tts_provider: TtsProvider = "deepgram-flux"
@@ -28,29 +22,12 @@ class Config(BaseSettings):
     deepgram_llm_model: str = "think-fast"
     openrouter_api_key: str = ""
     openrouter_model: str = "openai/gpt-4.1"
-    saleslumen_api_key: Required
-    saleslumen_organization_id: Required
-    saleslumen_namespace_id: str = ""
-    saleslumen_api_domain: str = "saleslumenapis.com"
-
-    @property
-    def workflows_origin(self) -> str:
-        return f"https://workflows.{self.saleslumen_api_domain}"
-
     @field_validator("deepgram_voice")
     @classmethod
     def flux_voice(cls, value: str) -> str:
         if not value.startswith("flux-"):
             raise ValueError("DEEPGRAM_VOICE must be a Flux voice, such as flux-alexis-en")
         return value
-
-    @field_validator("saleslumen_api_domain")
-    @classmethod
-    def api_domain_is_host(cls, value: str) -> str:
-        if value.startswith("https://") or value.startswith("http://") or "/" in value:
-            raise ValueError("SALESLUMEN_API_DOMAIN must be a host name, such as saleslumenapis.com")
-        return value
-
     @model_validator(mode="after")
     def openrouter_key_when_selected(self) -> Self:
         if self.llm_provider == "openrouter" and self.openrouter_api_key == "":

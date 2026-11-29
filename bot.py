@@ -4,39 +4,39 @@ from functools import cache
 from pathlib import Path
 
 from dotenv import load_dotenv
-from pipecat.evals.transport import EvalTransportParams
-from pipecat.runner.run import app, main
-from pipecat.runner.types import RunnerArguments
-from pipecat.runner.utils import create_transport
-from pipecat.transports.base_transport import TransportParams
+from pipecat.runner.run import app
 
-from call.flow import END_CALL
-from catalog import Catalog, load as load_catalog
-from config import Config, load
-from live.routes import register
-from voice.pipeline import run_call
+from flow import flow
+from saleslumen.cx.live.routes import register
+from saleslumen.cx.voice.runner import serve_flow
 
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
 
-transport_params = {
-    "webrtc": lambda: TransportParams(audio_in_enabled=True, audio_out_enabled=True),
-    "eval": lambda: EvalTransportParams(audio_in_enabled=True),
-}
-
 
 @cache
-def _runtime() -> tuple[Config, Catalog]:
-    return load(), load_catalog(ROOT)
+def _flow():
+    return flow
 
 
-async def bot(runner_args: RunnerArguments) -> None:
-    settings, catalog = _runtime()
-    transport = await create_transport(runner_args, transport_params)
-    await run_call(transport, runner_args, catalog, settings)
+def _register():
+    live_flow = _flow()
+    register(app, flow=live_flow, global_names=tuple(item.name for item in live_flow.global_handoffs))
 
 
-register(app, global_names=(END_CALL,))
+_register()
+
+
+async def bot(runner_args):
+    from config import load
+    from providers import build_llm, build_stt, build_tts
+    settings = load()
+    stt = build_stt(settings)
+    tts = build_tts(settings)
+    llm = build_llm(settings)
+    await serve_flow(runner_args, _flow(), settings, stt=stt, tts=tts, llm=llm)
+
 
 if __name__ == "__main__":
+    from pipecat.runner.run import main
     main()

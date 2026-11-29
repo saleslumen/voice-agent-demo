@@ -10,17 +10,19 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class ArtifactTest(unittest.TestCase):
     def test_content_body_matches_the_source_files(self):
-        body = json.loads((ROOT / "workflows" / "refund" / "script" / "content.json").read_text())
+        refund_root = ROOT / "workflows" / "refund"
+        body = json.loads((refund_root / "script" / "content.json").read_text())
         files = {item["name"]: item for item in body["content"]["files"]}
         self.assertEqual(set(files), {"appsscript.json", "Code.js"})
         self.assertEqual(files["appsscript.json"]["type"], "JSON")
         self.assertEqual(files["Code.js"]["type"], "SERVER_JS")
-        self.assertEqual(files["appsscript.json"]["source"], (ROOT / "workflows" / "refund" / "script" / "appsscript.json").read_text())
-        self.assertEqual(files["Code.js"]["source"], (ROOT / "workflows" / "refund" / "script" / "Code.js").read_text())
+        self.assertEqual(files["appsscript.json"]["source"], (refund_root / "script" / "appsscript.json").read_text())
+        self.assertEqual(files["Code.js"]["source"], (refund_root / "script" / "Code.js").read_text())
         self.assertNotIn("etag", body["content"])
 
     def test_revision_classifies_the_charge_before_it_refunds(self):
-        body = json.loads((ROOT / "workflows" / "refund" / "revision.json").read_text())
+        refund_root = ROOT / "workflows" / "refund"
+        body = json.loads((refund_root / "revision.json").read_text())
         definition = body["definition"]
         self.assertEqual(definition["input"], "object{request: string}")
         self.assertEqual(definition["vars"]["assessment"], "object{outcome: string}")

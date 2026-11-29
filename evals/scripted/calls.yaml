@@ -20,7 +20,7 @@ scenarios:
             calls:
               - name: check_passcode
           - event: flow_node
-            text_matches: ['^workflow$']
+            text_matches: ['^help$']
           - event: llm_response
             text_matches: ['\S']
       - &charged
@@ -28,7 +28,7 @@ scenarios:
         expect:
           - event: function_call
             calls:
-              - name: start_workflow
+              - name: start_refund
             within_ms: 120000
           - event: flow_node
             text_matches: ['^step-']
@@ -41,7 +41,7 @@ scenarios:
               - name: answer_step
             within_ms: 120000
           - event: flow_node
-            text_matches: ['^workflow$']
+            text_matches: ['^help$']
             within_ms: 120000
           - event: llm_response
             text_matches: ['\S']
@@ -51,7 +51,7 @@ scenarios:
             calls:
               - name: end_call
           - event: flow_node
-            text_matches: ['^end$']
+            text_matches: ['^end_silent$']
           - event: llm_response
             text_matches: ['\S']
             check_from: turn_start
@@ -81,7 +81,7 @@ scenarios:
               - name: answer_step
             within_ms: 120000
           - event: flow_node
-            text_matches: ['^workflow$']
+            text_matches: ['^help$']
             within_ms: 120000
   - name: clarify_then_yeah
     turns:
@@ -110,7 +110,7 @@ scenarios:
             calls:
               - name: check_passcode
           - event: flow_node
-            text_matches: ['^end$']
+            text_matches: ['^end_goodbye$']
   - name: wrong_then_right_number
     turns:
       - user: "5550102999"

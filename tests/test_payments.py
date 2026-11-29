@@ -34,7 +34,8 @@ class PaymentTest(unittest.TestCase):
     def test_already_refunded_does_not_refund_again(self):
         found = assess("that charge was already refunded")
         self.assertEqual(found, {"outcome": "already_refunded"})
-        self.assertNotIn("refund(", (ROOT / "workflows" / "refund" / "script" / "Code.js").read_text().split("function refund")[0])
+        refund_script = ROOT / "workflows" / "refund" / "script" / "Code.js"
+        self.assertNotIn("refund(", refund_script.read_text().split("function refund")[0])
 
     def test_twice_is_one_purchase_and_two_charges(self):
         self.assertEqual(assess("I was charged twice"), {"outcome": "duplicate"})
@@ -42,14 +43,16 @@ class PaymentTest(unittest.TestCase):
     def test_anything_else_is_a_review(self):
         found = assess("can you look at my bill")
         self.assertEqual(found, {"outcome": "manual_review"})
-        self.assertNotIn("follow up by email", (ROOT / "workflows" / "refund" / "script" / "Code.js").read_text())
+        refund_script = ROOT / "workflows" / "refund" / "script" / "Code.js"
+        self.assertNotIn("follow up by email", refund_script.read_text())
 
     def test_the_follow_up_sends_no_address(self):
         sent = _run("send_follow_up()")
         self.assertEqual(sent, {"sent": True})
 
     def test_the_transfer_placeholder_does_not_start(self):
-        source = (ROOT / "workflows" / "refund" / "script" / "Code.js").read_text().split("function transfer_to_teammate")[1].split("function ")[0]
+        refund_script = ROOT / "workflows" / "refund" / "script" / "Code.js"
+        source = refund_script.read_text().split("function transfer_to_teammate")[1].split("function ")[0]
         self.assertNotIn("fetch", source)
         self.assertNotIn("http", source.lower())
         self.assertNotIn("twilio", source.lower())

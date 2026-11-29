@@ -1,1 +1,0 @@
-"""Catalog package tests."""
